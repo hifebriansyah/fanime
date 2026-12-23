@@ -1,7 +1,7 @@
-# f-anime
+# fanime
 
 A small Go web app for the home network: browse anime, download episodes and
-watch them in the browser. Open [f-anime](http://mf-asus.local:3002/).
+watch them in the browser. Open [fanime](http://mf-asus.local:3002/).
 
 There is no login, and it listens on every network interface. Keep it on a
 trusted network.

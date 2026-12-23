@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy f-anime on mf-asus: pull the latest commit of main, build it here, restart.
+# Deploy fanime on mf-asus: pull the latest commit of main, build it here, restart.
 #
 #   ~/fanime/deploy.sh            stop if a download is running or queued
 #   ~/fanime/deploy.sh --force    deploy anyway (the queue is lost)
@@ -54,7 +54,7 @@ build() {
 
 install_and_restart() {
     check_queue # a download may have started during the build
-    say "Restarting f-anime"
+    say "Restarting fanime"
     if ! cmp -s fanime.service "$UNIT"; then
         cp fanime.service "$UNIT"
         systemctl --user daemon-reload
@@ -64,14 +64,14 @@ install_and_restart() {
     mv -f "$BIN.new" "$BIN"
     systemctl --user restart fanime
     if answers; then
-        say "Deployed. f-anime is answering at $URL"
+        say "Deployed. fanime is answering at $URL"
         return
     fi
     journalctl --user -u fanime -n 20 --no-pager >&2
-    [[ -f $BIN.prev ]] || die "f-anime did not come back"
+    [[ -f $BIN.prev ]] || die "fanime did not come back"
     mv -f "$BIN.prev" "$BIN"
     systemctl --user restart fanime
-    die "f-anime did not come back, so the previous binary was restored"
+    die "fanime did not come back, so the previous binary was restored"
 }
 
 cd "$(dirname "$(readlink -f "$0")")"

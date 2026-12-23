@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#100f12" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <title>f-anime</title>
+  <style>
+    :root {
+      --bg: #100f12;
+      --surface: #18171c;
+      --surface-2: #222028;
+      --border: #2c2935;
+      --text: #f3f2f7;
+      --muted: #9893a5;
+      --accent: #7c6aef;
+      --accent-hover: #8f80f5;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(16, 15, 18, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      font-weight: 700; font-size: 18px; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .disk-ring {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--muted); position: relative; margin-left: 6px; cursor: default;
+    }
+    .disk-svg { width: 32px; height: 32px; transform: rotate(-90deg); }
+    .disk-bg { fill: none; stroke: var(--surface-2); stroke-width: 3; }
+    .disk-fg { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset .3s; }
+    .disk-pct {
+      position: absolute; left: 0; top: 0; width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700; color: var(--text);
+    }
+    .disk-tip {
+      display: none; position: absolute; right: 0; top: 38px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      white-space: nowrap; z-index: 50; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .disk-ring:hover .disk-tip { display: block; }
+    .nav-links { display: flex; gap: 8px; align-items: center; }
+    .nav-btn {
+      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      color: var(--muted); cursor: pointer; border: 1px solid transparent; background: transparent;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      color: var(--text); background: var(--surface); border-color: var(--border);
+    }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
+    .section-title {
+      font-size: 16px; font-weight: 600; margin: 24px 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; cursor: pointer; transition: transform .15s, border-color .15s;
+      display: flex; flex-direction: column;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card-img { width: 100%; aspect-ratio: 2/3; object-fit: cover; background: var(--surface-2); }
+    .card-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-title {
+      font-size: 13px; font-weight: 600; line-height: 1.35;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-top: auto; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .pill-green { background: rgba(34,197,94,.16); color: #86efac; }
+    .pill-blue { background: rgba(59,130,246,.16); color: #93c5fd; }
+    .pill-amber { background: rgba(245,158,11,.16); color: #fcd34d; }
+    .pill-muted { background: var(--surface-2); color: var(--muted); }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+    input, select {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .search-bar input { flex: 1; }
+    .btn {
+      background: var(--accent); color: #fff; border: none; padding: 9px 16px;
+      border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ghost {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); background: var(--surface); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 7px; }
+    .hero {
+      display: flex; gap: 20px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .hero img { width: 140px; height: 210px; object-fit: cover; border-radius: 10px; background: var(--surface-2); }
+    .hero-info { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 10px; }
+    .hero-title { font-size: 22px; font-weight: 700; margin: 0; }
+    .hero-desc { font-size: 13px; color: var(--muted); line-height: 1.5; max-height: 95px; overflow: hidden; }
+    .player-box {
+      background: #000; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; margin-bottom: 20px; position: relative;
+    }
+    .next-overlay {
+      position: absolute; right: 18px; bottom: 84px; z-index: 10;
+      background: rgba(16, 15, 18, 0.92); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .skip-wrap {
+      position: absolute; right: 18px; bottom: 84px; z-index: 10;
+      display: flex; gap: 8px; align-items: center;
+    }
+    .skip-btn {
+      background: rgba(16, 15, 18, 0.92); border: 1px solid var(--accent);
+      color: var(--text); border-radius: 10px; padding: 8px 14px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    }
+    .skip-btn:hover { background: var(--accent); }
+    .player-head {
+      background: var(--surface); padding: 10px 16px; font-size: 13px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
+    }
+    video { width: 100%; max-height: 70vh; display: block; background: #000; }
+    .video-wrap { position: relative; }
+    .controls {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; padding: 28px 12px 8px;
+      background: linear-gradient(transparent, rgba(0,0,0,.8)); transition: opacity .2s;
+    }
+    .ctl-row { display: flex; align-items: center; gap: 4px; }
+    .ctl {
+      width: 36px; height: 36px; padding: 8px; border: 0; border-radius: 50%; flex: none;
+      background: transparent; color: #fff; cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .ctl:hover { background: rgba(255,255,255,.18); }
+    .ctl svg { width: 20px; height: 20px; display: block; }
+    .ctl-rate { width: auto; border-radius: 18px; }
+    .ctl-time { font-size: 12px; color: #fff; margin: 0 auto 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .controls input[type=range] {
+      -webkit-appearance: none; appearance: none; height: 4px; padding: 0; margin: 0; border: 0; border-radius: 2px; cursor: pointer;
+      background: linear-gradient(to right, var(--accent) var(--pos, 0%), rgba(255,255,255,.3) var(--pos, 0%));
+    }
+    .controls input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+    .controls input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+    #seek { display: block; width: 100%; margin-bottom: 6px; }
+    #vol { width: 70px; }
+    @media (max-width: 600px) { #vol { display: none; } }
+    .player-box.idle .controls { opacity: 0; pointer-events: none; }
+    .player-box.idle .video-wrap { cursor: none; }
+    #player-slot:fullscreen { background: #000; }
+    #player-slot:fullscreen .player-box { height: 100%; margin: 0; border: 0; border-radius: 0; }
+    #player-slot:fullscreen .video-wrap { height: 100%; }
+    #player-slot:fullscreen video { width: 100%; height: 100%; max-height: none; }
+    #player-slot.fill:fullscreen video { object-fit: cover; }
+    #player-slot:fullscreen .player-head { position: absolute; top: 0; left: 0; right: 0; z-index: 11; background: rgba(16,15,18,.75); border: 0; transition: opacity .2s; }
+    #player-slot:fullscreen .idle .player-head { opacity: 0; pointer-events: none; }
+    .ep-list { display: flex; flex-direction: column; gap: 8px; }
+    .ep-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .ep-left { display: flex; align-items: center; gap: 12px; min-width: 180px; }
+    .ep-num { font-weight: 700; font-size: 14px; min-width: 80px; }
+    .ep-actions { display: flex; align-items: center; gap: 8px; }
+    .progress-wrap {
+      width: 160px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--blue); transition: width .3s; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    }
+    /* No browser focus ring on buttons, menus, links or the video. */
+    *:focus, *:focus-visible { outline: none; }
+    * { -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="/" onclick="spaLink(event, '/')">
+        <img src="/logo.png" width="26" height="26" style="border-radius:6px;display:block" />
+        f-anime
+      </a>
+      <div class="nav-links">
+        <a class="nav-btn" id="nav-list" href="/" onclick="spaLink(event, '/')">Lists</a>
+        <a class="nav-btn" id="nav-search" href="/search" onclick="spaLink(event, '/search')">Search</a>
+        <a class="nav-btn" id="nav-downloads" href="/downloads" onclick="spaLink(event, '/downloads')">Downloads & Settings</a>
+        <div class="disk-ring" id="disk-ring">
+          <svg class="disk-svg" viewBox="0 0 36 36">
+            <circle class="disk-bg" cx="18" cy="18" r="14"></circle>
+            <circle class="disk-fg" id="disk-fg" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96"></circle>
+          </svg>
+          <span class="disk-pct" id="disk-pct">--%</span>
+          <span class="disk-tip" id="disk-tip">-- / -- GB</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="app"></main>
+
+  <script>
+    const app = document.getElementById('app');
+    let pollTimer = null;
+    let currentPlaying = null;
+    let currentAnimeData = null;
+    let nextEpTimer = null;
+
+    function fmtMB(b) {
+      if (!b || b <= 0) return '0 MB';
+      return (b / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+    function fmtSpeed(bps) {
+      if (!bps || bps <= 0) return '';
+      const mb = bps / (1024 * 1024);
+      return mb >= 1 ? mb.toFixed(1) + ' MB/s' : (bps / 1024).toFixed(0) + ' KB/s';
+    }
+
+    function nav(path) {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      currentPlaying = null;
+      history.pushState({}, '', path);
+      renderRoute();
+    }
+    function spaLink(e, path) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      e.preventDefault();
+      nav(path);
+    }
+    window.addEventListener('popstate', () => {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      currentPlaying = null;
+      renderRoute();
+    });
+
+    function setActiveNav(p) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (p === '/') document.getElementById('nav-list').classList.add('active');
+      else if (p === '/search') document.getElementById('nav-search').classList.add('active');
+      else if (p === '/downloads') document.getElementById('nav-downloads').classList.add('active');
+    }
+
+    function renderCards(items) {
+      if (!items || !items.length) return '<div style="color:var(--muted);font-size:13px">No items found.</div>';
+      return '<div class="grid">' + items.map(a => `
+        <a class="card" href="/anime/${a.id}" onclick="spaLink(event, '/anime/${a.id}')">
+          <img class="card-img" src="${a.cover || ''}" loading="lazy" />
+          <div class="card-body">
+            <div class="card-title">${a.title}</div>
+            <div class="card-meta">
+              <span>${a.airedEpisodes || a.episodes || '?'} eps</span>
+              ${a.downloadedEps && a.downloadedEps.length ? `<span class="pill pill-green">${a.downloadedEps.length} MP4</span>` : ''}
+            </div>
+          </div>
+        </a>
+      `).join('') + '</div>';
+    }
+
+    async function renderListPage() {
+      app.innerHTML = '<div style="color:var(--muted)">Loading lists...</div>';
+      const data = await fetch('/api/lists').then(r => r.json());
+      app.innerHTML = `
+        <div class="section-title"><span>My List (Watching & Planning)</span></div>
+        ${renderCards(data.myList)}
+        <div class="section-title"><span>Top 10 Airing Today</span></div>
+        ${renderCards(data.today)}
+        <div class="section-title"><span>Top 10 Airing This Week</span></div>
+        ${renderCards(data.trending)}
+      `;
+    }
+
+    async function renderSearchPage() {
+      app.innerHTML = `
+        <form class="search-bar" onsubmit="doSearch(event)">
+          <input id="sq" type="text" placeholder="Search anime (e.g. Frieren, One Piece, Fool Night)..." autofocus />
+          <button class="btn" type="submit">Search</button>
+        </form>
+        <div id="search-results"></div>
+      `;
+    }
+
+    async function doSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('sq').value.trim();
+      if (!q) return;
+      const box = document.getElementById('search-results');
+      box.innerHTML = '<div style="color:var(--muted)">Searching...</div>';
+      const data = await fetch('/api/search?q=' + encodeURIComponent(q)).then(r => r.json());
+      box.innerHTML = renderCards(data.results);
+    }
+
+    async function renderAnimePage(id) {
+      app.innerHTML = '<div style="color:var(--muted)">Loading anime...</div>';
+      await updateAnimePage(id, true);
+      pollTimer = setInterval(() => updateAnimePage(id, false), 1500);
+    }
+
+    async function updateAnimePage(id, fullRender) {
+      const data = await fetch('/api/anime?id=' + id).then(r => r.json());
+      currentAnimeData = data;
+      const a = data.anime;
+      const eps = data.episodes || [];
+
+      if (fullRender || !document.getElementById('ep-list-box')) {
+        app.innerHTML = `
+          <div class="hero">
+            <img src="${a.cover || ''}" />
+            <div class="hero-info">
+              <h1 class="hero-title">${a.title}</h1>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <span class="pill pill-muted">${a.status || 'ANIME'}</span>
+                <span class="pill pill-muted">${a.airedEpisodes || a.episodes || '?'} Aired Episodes</span>
+                <button class="btn btn-sm" onclick="queueAll(${a.id}, ${JSON.stringify(a.title).replace(/"/g, '&quot;')}, ${eps.length})">Download All (${eps.length})</button>
+              </div>
+              <div class="hero-desc">${(data.description || '').replace(/<[^>]+>/g, '')}</div>
+            </div>
+          </div>
+          <div id="player-slot"></div>
+          <div class="section-title"><span>Episodes</span></div>
+          <div class="ep-list" id="ep-list-box"></div>
+        `;
+      }
+
+      const listEl = document.getElementById('ep-list-box');
+      if (!listEl) return;
+      listEl.innerHTML = eps.map(ep => {
+        const j = ep.downloadJob;
+        let statusHtml = '<span class="pill pill-muted">Not Downloaded</span>';
+        let progHtml = '';
+        let actionHtml = `<button class="btn btn-sm btn-ghost" onclick="queueOne(${a.id}, ${JSON.stringify(a.title).replace(/"/g, '&quot;')}, ${ep.number})">Download MP4</button>`;
+
+        if (ep.downloaded) {
+          statusHtml = `<span class="pill pill-green">MP4 Ready (${fmtMB(ep.sizeBytes)})</span>`;
+          actionHtml = `<button class="btn btn-sm" onclick="playEp(${a.id}, ${JSON.stringify(a.title).replace(/"/g, '&quot;')}, ${ep.number})">▶ Play</button>`;
+        } else if (j) {
+          if (j.state === 'downloading' || j.state === 'fetching') {
+            statusHtml = `<span class="pill pill-blue">${j.state === 'fetching' ? 'Fetching URL...' : `${j.percent}% • ${fmtMB(j.downloadedBytes)}${j.totalBytes ? ' / ' + fmtMB(j.totalBytes) : ''} • ${fmtSpeed(j.speedBps)}`}</span>`;
+            progHtml = `<div class="progress-wrap"><div class="progress-fill" style="width:${j.percent || 0}%"></div></div>`;
+            actionHtml = '';
+          } else if (j.state === 'queued') {
+            statusHtml = `<span class="pill pill-amber">Queued</span>`;
+            actionHtml = '';
+          } else if (j.state === 'error') {
+            statusHtml = `<span class="pill" style="background:rgba(239,68,68,.18);color:#fca5a5">Error: ${j.error || 'failed'}</span>`;
+          }
+        }
+
+        return `
+          <div class="ep-row">
+            <div class="ep-left">
+              <span class="ep-num">Episode ${ep.number}</span>
+              ${statusHtml}
+            </div>
+            <div class="ep-actions">
+              ${progHtml}
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cancelNextEp() {
+      if (nextEpTimer) { clearInterval(nextEpTimer); nextEpTimer = null; }
+      const ov = document.getElementById('next-overlay');
+      if (ov) ov.remove();
+    }
+
+    // Player controls. All buttons live in one bar, so they show and hide together.
+    // Icons are Lucide.
+    const ICONS = {
+      play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+      pause: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+      volume: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+      muted: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+      pip: '<path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/>',
+      full: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+      unfull: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
+      fill: '<path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="m3 21 6-6"/><path d="M3 8V3h5"/><path d="M9 9 3 3"/>',
+      unfill: '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8"/><path d="M9 19.8V15m0 0H4.2M9 15l-6 6"/><path d="M15 4.2V9m0 0h4.8M15 9l6-6"/><path d="M9 4.2V9m0 0H4.2M9 9 3 3"/>',
+    };
+    const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]}</svg>`;
+    const getVid = () => document.getElementById('vid-el');
+    function setCtl(id, name, label) {
+      const b = document.getElementById(id);
+      if (b) { b.innerHTML = icon(name); b.title = label; b.setAttribute('aria-label', label); }
+    }
+    function fmtTime(t) {
+      if (!isFinite(t)) return '0:00';
+      t = Math.floor(t);
+      const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = String(t % 60).padStart(2, '0');
+      return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+    }
+
+    let idleTimer = null;
+    function hideControls() {
+      const box = document.getElementById('player-box'), vid = getVid();
+      clearTimeout(idleTimer);
+      if (box && vid && !vid.paused) box.classList.add('idle');
+    }
+    function wakeControls() {
+      const box = document.getElementById('player-box');
+      if (!box) return;
+      box.classList.remove('idle');
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(hideControls, 2500);
+    }
+
+    function togglePlay() {
+      const vid = getVid();
+      if (!vid) return;
+      if (vid.paused) vid.play().catch(() => {}); else vid.pause();
+    }
+    // Mouse: click plays/pauses. Touch: the first tap only shows the controls, the next hides them.
+    let tapWasIdle = false;
+    function videoDown() { tapWasIdle = document.getElementById('player-box').classList.contains('idle'); }
+    function videoClick(e) {
+      if (e.pointerType !== 'touch') togglePlay();
+      else if (tapWasIdle) wakeControls();
+      else hideControls();
+    }
+    function cycleRate() {
+      const vid = getVid(), rates = [1, 1.25, 1.5, 2, 0.75];
+      vid.playbackRate = rates[(rates.indexOf(vid.playbackRate) + 1) % rates.length];
+    }
+    function togglePip() {
+      if (document.pictureInPictureElement) document.exitPictureInPicture();
+      else getVid().requestPictureInPicture?.().catch(() => {});
+    }
+
+    // The player slot goes fullscreen, not the video: it survives episode changes and
+    // keeps our controls visible. "fill" crops the video to cover the whole screen.
+    function toggleFull(fill) {
+      const slot = document.getElementById('player-slot');
+      if (!document.fullscreenElement) {
+        slot.classList.toggle('fill', fill);
+        if (slot.requestFullscreen) slot.requestFullscreen().catch(() => {});
+        else getVid().webkitEnterFullscreen?.(); // iPhone
+      } else if (fill) {
+        slot.classList.toggle('fill');
+        syncFull();
+      } else document.exitFullscreen();
+    }
+    function syncFull() {
+      const on = !!document.fullscreenElement;
+      const filled = on && document.getElementById('player-slot').classList.contains('fill');
+      setCtl('full-btn', on ? 'unfull' : 'full', on ? 'Exit fullscreen (f)' : 'Fullscreen (f)');
+      setCtl('fill-btn', filled ? 'unfill' : 'fill', filled ? 'Fit to screen' : 'Fill screen');
+    }
+    document.addEventListener('fullscreenchange', () => { syncFull(); wakeControls(); });
+
+    document.addEventListener('keydown', e => {
+      const vid = getVid();
+      if (!vid || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest('input:not([type=range]), select, textarea')) return;
+      if (e.key === ' ' && e.target.closest('button, a')) { wakeControls(); return; }
+      if (e.target.type === 'range' && e.key.startsWith('Arrow')) { wakeControls(); return; }
+      if (e.key === ' ' || e.key === 'k') togglePlay();
+      else if (e.key === 'ArrowLeft') vid.currentTime -= 5;
+      else if (e.key === 'ArrowRight') vid.currentTime += 5;
+      else if (e.key === 'm') vid.muted = !vid.muted;
+      else if (e.key === 'f') toggleFull(false);
+      else { if (e.key === 'Tab') wakeControls(); return; }
+      e.preventDefault();
+      wakeControls();
+    });
+
+    function initControls(vid) {
+      const seek = document.getElementById('seek'), vol = document.getElementById('vol');
+      const paint = (el, v) => { el.value = v; el.style.setProperty('--pos', `${v / el.max * 100}%`); };
+      const syncTime = () => {
+        paint(seek, vid.duration ? vid.currentTime / vid.duration * 1000 : 0);
+        document.getElementById('ctl-time').textContent = `${fmtTime(vid.currentTime)} / ${fmtTime(vid.duration)}`;
+      };
+      const syncPlay = () => { setCtl('play-btn', vid.paused ? 'play' : 'pause', vid.paused ? 'Play (space)' : 'Pause (space)'); wakeControls(); };
+      const syncVol = () => {
+        const silent = vid.muted || !vid.volume;
+        setCtl('mute-btn', silent ? 'muted' : 'volume', silent ? 'Unmute (m)' : 'Mute (m)');
+        paint(vol, silent ? 0 : vid.volume);
+      };
+      ['timeupdate', 'seeking', 'durationchange'].forEach(ev => vid.addEventListener(ev, syncTime));
+      ['play', 'pause', 'ended'].forEach(ev => vid.addEventListener(ev, syncPlay));
+      vid.addEventListener('volumechange', syncVol);
+      vid.addEventListener('ratechange', () => { document.getElementById('rate-btn').textContent = `${vid.playbackRate}x`; });
+      seek.oninput = () => { if (vid.duration) vid.currentTime = seek.value / 1000 * vid.duration; wakeControls(); };
+      vol.oninput = () => { vid.volume = +vol.value; vid.muted = false; wakeControls(); };
+      setCtl('pip-btn', 'pip', 'Picture in picture');
+      if (!document.pictureInPictureEnabled) document.getElementById('pip-btn').remove();
+      syncTime(); syncPlay(); syncVol(); syncFull();
+    }
+
+    function playEp(id, title, ep) {
+      cancelNextEp();
+      currentPlaying = ep;
+      const slot = document.getElementById('player-slot');
+      const src = `/video/${id}/${ep}?title=${encodeURIComponent(title)}`;
+      const eps = currentAnimeData?.episodes || [];
+      const nextEp = eps.find(x => x.number === ep + 1 && x.downloaded);
+
+      slot.innerHTML = `
+        <div class="player-box" id="player-box" onpointermove="if(event.pointerType!=='touch')wakeControls()" onpointerleave="if(event.pointerType!=='touch')hideControls()">
+          <div class="player-head">
+            <span>Playing: ${title} — Episode ${ep}</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              ${nextEp ? `<button class="btn btn-sm" onclick="playEp(${id}, ${JSON.stringify(title).replace(/"/g, '&quot;')}, ${ep + 1})">Next Ep ${ep + 1} →</button>` : ''}
+              <button class="btn btn-sm btn-ghost" onclick="cancelNextEp();if(document.fullscreenElement)document.exitFullscreen();document.getElementById('player-slot').innerHTML=''">Close</button>
+            </div>
+          </div>
+          <div class="video-wrap" id="video-wrap">
+            <video id="vid-el" autoplay playsinline src="${src}" onpointerdown="videoDown()" onclick="videoClick(event)" ondblclick="toggleFull(false)"></video>
+            <div class="controls" onclick="wakeControls()">
+              <input type="range" id="seek" min="0" max="1000" step="any" value="0" aria-label="Seek" />
+              <div class="ctl-row">
+                <button class="ctl" id="play-btn" onclick="togglePlay()"></button>
+                <button class="ctl" id="mute-btn" onclick="getVid().muted=!getVid().muted"></button>
+                <input type="range" id="vol" min="0" max="1" step="any" value="1" aria-label="Volume" />
+                <span class="ctl-time" id="ctl-time"></span>
+                <button class="ctl ctl-rate" id="rate-btn" title="Playback speed" onclick="cycleRate()">1x</button>
+                <button class="ctl" id="pip-btn" onclick="togglePip()"></button>
+                <button class="ctl" id="full-btn" onclick="toggleFull(false)"></button>
+                <button class="ctl" id="fill-btn" onclick="toggleFull(true)"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      const vid = document.getElementById('vid-el');
+      if (vid) {
+        initControls(vid);
+        const malId = currentAnimeData?.anime?.idMal || 0;
+        let skipSections = [];
+        if (malId > 0) {
+          fetch(`/api/skip-times?malId=${malId}&ep=${ep}`)
+            .then(r => r.json())
+            .then(d => {
+              skipSections = (d.results || []).map(x => ({
+                type: x.skipType === 'op' ? 'Intro' : x.skipType === 'ed' ? 'Outro' : x.skipType.toUpperCase(),
+                start: x.interval?.startTime || 0,
+                end: x.interval?.endTime || 0,
+              })).filter(s => s.end > s.start);
+            })
+            .catch(() => {});
+        }
+        let lastSkipKey = '';
+        vid.addEventListener('timeupdate', () => {
+          const t = vid.currentTime;
+          const active = skipSections.find(s => t >= s.start && t < s.end - 1);
+          const existing = document.getElementById('skip-wrap');
+          if (active) {
+            const hasPostCredits = active.type === 'Outro' && vid.duration > 0 && active.end < vid.duration - 10;
+            const showNext = active.type === 'Outro' && !!nextEp;
+            const showSkip = active.type !== 'Outro' || hasPostCredits || !nextEp;
+            const key = `${active.type}:${showSkip}:${showNext}`;
+            if (existing && lastSkipKey === key) return;
+            lastSkipKey = key;
+            if (existing) existing.remove();
+
+            const box = document.getElementById('player-box');
+            if (!box) return;
+            const wrap = document.createElement('div');
+            wrap.id = 'skip-wrap';
+            wrap.className = 'skip-wrap';
+            if (showSkip) {
+              const sb = document.createElement('button');
+              sb.className = 'skip-btn';
+              sb.textContent = `Skip ${active.type} →`;
+              sb.onclick = () => { vid.currentTime = active.end; wrap.remove(); lastSkipKey = ''; };
+              wrap.appendChild(sb);
+            }
+            if (showNext) {
+              const nb = document.createElement('button');
+              nb.className = 'skip-btn';
+              nb.textContent = `Next Ep ${ep + 1} →`;
+              nb.onclick = () => playEp(id, title, ep + 1);
+              wrap.appendChild(nb);
+            }
+            box.appendChild(wrap);
+          } else if (existing) {
+            existing.remove();
+            lastSkipKey = '';
+          }
+        });
+      }
+      if (vid && nextEp) {
+        vid.addEventListener('ended', () => {
+          cancelNextEp();
+          let sec = 5;
+          const box = document.getElementById('player-box');
+          if (!box) return;
+          const ov = document.createElement('div');
+          ov.id = 'next-overlay';
+          ov.className = 'next-overlay';
+          ov.innerHTML = `
+            <span style="font-size:13px;font-weight:600">Next: Ep ${ep + 1} in <span id="next-sec">${sec}</span>s</span>
+            <button class="btn btn-sm" id="next-now-btn">Play Now</button>
+            <button class="btn btn-sm btn-ghost" id="next-cancel-btn">Cancel</button>
+          `;
+          box.appendChild(ov);
+          document.getElementById('next-now-btn').onclick = () => playEp(id, title, ep + 1);
+          document.getElementById('next-cancel-btn').onclick = () => cancelNextEp();
+          nextEpTimer = setInterval(() => {
+            sec--;
+            const el = document.getElementById('next-sec');
+            if (el) el.textContent = sec;
+            if (sec <= 0) {
+              playEp(id, title, ep + 1);
+            }
+          }, 1000);
+        });
+      }
+      slot.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function queueOne(id, title, ep) {
+      await fetch('/api/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mediaId: id, title, episodes: [ep], provider: 'auto' })
+      });
+      updateAnimePage(id, false);
+    }
+
+    async function queueAll(id, title, maxEp) {
+      const eps = [];
+      for (let i = 1; i <= maxEp; i++) eps.push(i);
+      await fetch('/api/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mediaId: id, title, episodes: eps, provider: 'auto' })
+      });
+      updateAnimePage(id, false);
+    }
+
+    async function renderDownloadsPage() {
+      await updateDownloadsPage(true);
+      pollTimer = setInterval(() => updateDownloadsPage(false), 1500);
+    }
+
+    async function updateDownloadsPage(full) {
+      const [dl, cfg] = await Promise.all([
+        fetch('/api/downloads').then(r => r.json()),
+        full ? fetch('/api/settings').then(r => r.json()) : Promise.resolve(null)
+      ]);
+      if (full && cfg) {
+        app.innerHTML = `
+          <div class="section-title"><span>Speed Limit & Auto-DL Settings</span></div>
+          <div class="panel">
+            <label style="font-size:13px">AniList User:
+              <input id="al-user" type="text" value="${cfg.aniListUser || ''}" style="padding:7px 10px;width:150px" onchange="saveSettings()" />
+            </label>
+            <label style="font-size:13px">Speed Limit:
+              <select id="rate-sel" onchange="saveSettings()">
+                <option value="512" ${cfg.rateLimitKBps === 512 ? 'selected' : ''}>500 KB/s</option>
+                <option value="1024" ${cfg.rateLimitKBps === 1024 ? 'selected' : ''}>1 MB/s (Default)</option>
+                <option value="2048" ${cfg.rateLimitKBps === 2048 ? 'selected' : ''}>2 MB/s</option>
+                <option value="0" ${cfg.rateLimitKBps === 0 ? 'selected' : ''}>Unlimited</option>
+              </select>
+            </label>
+            <label style="font-size:13px;display:flex;align-items:center;gap:6px">
+              <input type="checkbox" id="autodl-chk" ${cfg.autoDlEnabled ? 'checked' : ''} onchange="saveSettings()" />
+              Auto-download newest episodes every ${cfg.autoDlIntervalMin} mins
+            </label>
+          </div>
+          <div class="section-title"><span>Active & Queued Downloads</span></div>
+          <div id="dl-list-box"></div>
+        `;
+      }
+      const box = document.getElementById('dl-list-box');
+      if (!box) return;
+      const rows = [];
+      if (dl.active) rows.push(dl.active);
+      if (dl.queue) rows.push(...dl.queue);
+      box.innerHTML = rows.length ? '<div class="ep-list">' + rows.map(j => `
+        <div class="ep-row">
+          <div class="ep-left">
+            <span class="ep-num">${j.title} — Ep ${j.episode}</span>
+            <span class="pill ${j.state === 'downloading' ? 'pill-blue' : 'pill-amber'}">${j.state === 'downloading' ? `${j.percent}% • ${fmtMB(j.downloadedBytes)} • ${fmtSpeed(j.speedBps)}` : j.state}</span>
+          </div>
+          ${j.state === 'downloading' ? `<div class="progress-wrap"><div class="progress-fill" style="width:${j.percent}%"></div></div>` : ''}
+        </div>
+      `).join('') + '</div>' : '<div style="color:var(--muted);font-size:13px">No active or queued downloads.</div>';
+    }
+
+    async function saveSettings() {
+      const aniListUser = document.getElementById('al-user').value.trim();
+      const rateLimitKBps = parseInt(document.getElementById('rate-sel').value, 10);
+      const autoDlEnabled = document.getElementById('autodl-chk').checked;
+      await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aniListUser, rateLimitKBps, autoDlEnabled })
+      });
+    }
+
+    function renderRoute() {
+      const p = location.pathname;
+      setActiveNav(p);
+      if (p === '/') renderListPage();
+      else if (p === '/search') renderSearchPage();
+      else if (p === '/downloads') renderDownloadsPage();
+      else if (p.startsWith('/anime/')) renderAnimePage(p.split('/')[2]);
+      else renderListPage();
+    }
+
+    async function refreshDisk() {
+      try {
+        const d = await fetch('/api/disk').then(r => r.json());
+        const pct = Math.max(0, Math.min(100, d.freePercent || 0));
+        const circ = 2 * Math.PI * 14;
+        const fg = document.getElementById('disk-fg');
+        const txt = document.getElementById('disk-pct');
+        const ring = document.getElementById('disk-ring');
+        if (fg && txt && ring) {
+          fg.style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+          fg.style.stroke = pct < 15 ? 'var(--red)' : pct < 30 ? 'var(--amber)' : 'var(--green)';
+          txt.textContent = pct + '%';
+          const freeGB = (d.freeBytes / (1024 ** 3)).toFixed(1);
+          const totGB = (d.totalBytes / (1024 ** 3)).toFixed(1);
+          const tip = document.getElementById('disk-tip');
+          if (tip) tip.textContent = `${freeGB} / ${totGB} GB`;
+        }
+      } catch (_e) {}
+    }
+
+    refreshDisk();
+    setInterval(refreshDisk, 30000);
+    renderRoute();
+  </script>
+</body>
+</html>
+

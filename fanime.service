@@ -1,10 +1,10 @@
 [Unit]
-Description=AniStream Go Web UI and Rate-Limited MP4 Downloader
+Description=f-anime web UI and Rate-Limited MP4 Downloader
 After=network-online.target seanime.service
 
 [Service]
 Type=simple
-ExecStart=/home/mf/.local/bin/anistream
+ExecStart=/home/mf/.local/bin/fanime
 Restart=on-failure
 RestartSec=3
 

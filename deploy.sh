@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Deploy f-anime on mf-asus: pull the latest commit of main, build it here, restart.
 #
-#   ~/anistream/deploy.sh            stop if a download is running or queued
-#   ~/anistream/deploy.sh --force    deploy anyway (the queue is lost)
+#   ~/fanime/deploy.sh            stop if a download is running or queued
+#   ~/fanime/deploy.sh --force    deploy anyway (the queue is lost)
 #
 # From the Mac, after pushing to main:
-#   ssh mf@192.168.0.42 '~/anistream/deploy.sh'
+#   ssh mf@192.168.0.42 '~/fanime/deploy.sh'
 set -euo pipefail
 
 URL=${FANIME_URL:-http://127.0.0.1:3002}
-BIN=$HOME/.local/bin/anistream
-UNIT=$HOME/.config/systemd/user/anistream.service
+BIN=$HOME/.local/bin/fanime
+UNIT=$HOME/.config/systemd/user/fanime.service
 export PATH="$HOME/.local/bin:$PATH"
 
 say() { printf '==> %s\n' "$*"; }
@@ -18,7 +18,7 @@ die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 check_queue() {
     [[ $FORCE == --force ]] && return
-    systemctl --user is-active --quiet anistream || return 0
+    systemctl --user is-active --quiet fanime || return 0
     local busy
     busy=$(curl -fsS -m 10 "$URL/api/downloads" | python3 -c '
 import json, sys
@@ -38,7 +38,7 @@ answers() {
 
 pull() {
     [[ $(uname) == Linux ]] || die "run this on mf-asus, not here"
-    [[ -z $(git status --porcelain) ]] || die "~/anistream has local changes: $(git status --short)"
+    [[ -z $(git status --porcelain) ]] || die "~/fanime has local changes: $(git status --short)"
     check_queue
     say "Pulling the latest commit of main"
     git fetch --quiet --depth 1 origin main
@@ -55,22 +55,22 @@ build() {
 install_and_restart() {
     check_queue # a download may have started during the build
     say "Restarting f-anime"
-    if ! cmp -s anistream.service "$UNIT"; then
-        cp anistream.service "$UNIT"
+    if ! cmp -s fanime.service "$UNIT"; then
+        cp fanime.service "$UNIT"
         systemctl --user daemon-reload
     fi
     [[ -f $BIN ]] && cp -p "$BIN" "$BIN.prev"
     # Rename into place: a running binary cannot be overwritten.
     mv -f "$BIN.new" "$BIN"
-    systemctl --user restart anistream
+    systemctl --user restart fanime
     if answers; then
         say "Deployed. f-anime is answering at $URL"
         return
     fi
-    journalctl --user -u anistream -n 20 --no-pager >&2
+    journalctl --user -u fanime -n 20 --no-pager >&2
     [[ -f $BIN.prev ]] || die "f-anime did not come back"
     mv -f "$BIN.prev" "$BIN"
-    systemctl --user restart anistream
+    systemctl --user restart fanime
     die "f-anime did not come back, so the previous binary was restored"
 }
 

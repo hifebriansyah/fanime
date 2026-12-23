@@ -25,11 +25,11 @@ var staticFS embed.FS
 
 const (
 	defaultPort       = "3002"
-	configPath        = "/home/mf/.config/seanime/anistream-config.json"
-	listsCachePath    = "/home/mf/.config/seanime/anistream-lists-cache.json"
+	configPath        = "/home/mf/.config/seanime/fanime-config.json"
+	listsCachePath    = "/home/mf/.config/seanime/fanime-lists-cache.json"
 	defaultLibraryDir = "/home/mf/.config/seanime/anime"
 	defaultALUser     = "hifebriansyah"
-	offlineCacheDir   = "/home/mf/.config/seanime/anistream-offline"
+	offlineCacheDir   = "/home/mf/.config/seanime/fanime-offline"
 )
 
 type Config struct {
@@ -408,7 +408,7 @@ func anilistGraphQL(query string, variables map[string]any) (map[string]any, err
 	})
 	req, _ := http.NewRequest("POST", "https://graphql.anilist.co", bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "AniStream/1.0")
+	req.Header.Set("User-Agent", "fanime/1.0")
 	client := &http.Client{Timeout: 15 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
@@ -1554,7 +1554,7 @@ func main() {
 		http.ServeContent(w, r, st.Name(), st.ModTime(), f)
 	})
 
-	log.Printf("AniStream listening on :%s", defaultPort)
+	log.Printf("fanime listening on :%s", defaultPort)
 	log.Fatal(http.ListenAndServe(":"+defaultPort, mux))
 }
 

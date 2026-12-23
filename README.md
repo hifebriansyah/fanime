@@ -1,8 +1,7 @@
 # f-anime
 
 A small Go web app for the home network: browse anime, download episodes and
-watch them in the browser. Open [f-anime](http://mf-asus.local:3002/). Its
-program and service are called `anistream`.
+watch them in the browser. Open [f-anime](http://mf-asus.local:3002/).
 
 There is no login, and it listens on every network interface. Keep it on a
 trusted network.
@@ -30,28 +29,31 @@ downloads are queued again by the next check, manual ones are not.
 | `main.go` | Server, API, download queue and scheduler |
 | `providers.go` | Finds the MP4 of an episode at each provider |
 | `index.html`, `logo.png` | The web page, built into the binary |
-| `anistream.service` | The systemd user service |
+| `fanime.service` | The systemd user service |
 | `deploy.sh` | Pull, build and restart on mf-asus |
 
-On mf-asus, `~/anistream` is a git checkout of `main` and the binary is
-`~/.local/bin/anistream`. Settings and caches are the `anistream-*` files in
+On mf-asus, `~/fanime` is a git checkout of `main` and the binary is
+`~/.local/bin/fanime`. Settings and caches are the `fanime-*` files in
 `~/.config/seanime`, and the settings file says where episodes are saved
 (`libraryDir`). These paths and port 3002 are constants at the top of `main.go`.
+
+Episodes are saved in `~/fanime/downloads`, inside the checkout but ignored by
+git. Never run `git clean -x` there: it would delete them.
 
 ## Deploy
 
 Push to `main`, then run the script on mf-asus:
 
 ```sh
-ssh mf@192.168.0.42 '~/anistream/deploy.sh'
+ssh mf@192.168.0.42 '~/fanime/deploy.sh'
 ```
 
 It pulls only the latest commit of `main`, builds it there and restarts the
 service. It stops if a download is running or queued, unless you add `--force`.
 If the new build does not answer, it puts the previous binary back. Do not edit
-files in `~/anistream`: the script refuses to run over local changes.
+files in `~/fanime`: the script refuses to run over local changes.
 
-Logs: `journalctl --user -u anistream -n 50`
+Logs: `journalctl --user -u fanime -n 50`
 
 ## Build
 

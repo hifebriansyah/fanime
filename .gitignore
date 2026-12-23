@@ -1,2 +1,4 @@
 .DS_Store
-/anistream
+/fanime
+# Episodes on mf-asus are saved here, inside the checkout.
+/downloads/
